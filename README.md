@@ -1,2 +1,2 @@
 # Python-Project
-Build an Python Project
+Build an Python Mini Project
