@@ -1,0 +1,106 @@
+import csv
+import os
+from datetime import datetime
+
+EXPENSE_FILE = 'expenses.csv'
+
+
+def initialize_file():
+    """Create CSV file with headers if it doesn't exist"""
+    if not os.path.exists(EXPENSE_FILE):
+        with open(EXPENSE_FILE, 'w', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Date', 'Description', 'Amount (INR)'])
+
+
+def add_expense():
+    """Add a new expense entry"""
+    try:
+        date = datetime.now().strftime('%Y-%m-%d')
+        description = input("Enter expense description: ")
+        amount = float(input("Enter amount (₹): ") or 0)
+
+        with open(EXPENSE_FILE, 'a', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerow([date, description, amount])
+
+        print(f"Expense added: {description} - ₹{amount:.2f}")
+    except ValueError:
+        print("Invalid amount! Please enter a numeric value.")
+    except Exception as e:
+        print(f"Error: {e}")
+
+
+def view_expenses():
+    """Display all recorded expenses"""
+    try:
+        with open(EXPENSE_FILE, 'r', encoding='utf-8') as file:
+            reader = csv.reader(file)
+            try:
+                headers = next(reader)
+            except StopIteration:
+                print("No expenses recorded yet.")
+                return
+
+            print("\n----------- Expense History -----------")
+            print(f"{'Date':<12} {'Description':<20} {'Amount (₹)':>10}")
+            print("-" * 45)
+            for row in reader:
+                if len(row) < 3:
+                    continue
+                print(f"{row[0]:<12} {row[1]:<20} ₹{float(row[2]):>8.2f}")
+    except FileNotFoundError:
+        print("No expenses recorded yet.")
+
+
+def calculate_total():
+    """Calculate and display total expenses"""
+    try:
+        total = 0.0
+        with open(EXPENSE_FILE, 'r', encoding='utf-8') as file:
+            reader = csv.reader(file)
+            try:
+                next(reader)  # skip header
+            except StopIteration:
+                print("No expenses to calculate.")
+                return
+
+            for row in reader:
+                if len(row) < 3:
+                    continue
+                try:
+                    total += float(row[2])
+                except ValueError:
+                    continue
+
+        print(f"\nTotal Expenses: ₹{total:.2f}")
+    except FileNotFoundError:
+        print("No expenses to calculate.")
+
+
+def main():
+    initialize_file()
+    while True:
+        print("\n=== Daily Expense Tracker (INR) ===")
+        print("1. Add Expense")
+        print("2. View Expenses")
+        print("3. Calculate Total")
+        print("4. Exit")
+
+        choice = input("Select option (1-4): ")
+
+        if choice == '1':
+            add_expense()
+        elif choice == '2':
+            view_expenses()
+        elif choice == '3':
+            calculate_total()
+        elif choice == '4':
+            print("Exiting... Have a great day!")
+            break
+        else:
+            print("Invalid option! Please try again.")
+
+
+if __name__ == "__main__":
+    main()
